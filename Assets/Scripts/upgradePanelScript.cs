@@ -52,7 +52,7 @@ public class upgradePanelScript : MonoBehaviour {
             armorUpgrade++;
             var reward = ((price / 1000) + 1);
             player.maxHealth = (float) (reward * CustomTools.init_maxHealth);
-            player.currentHealth = player.maxHealth;
+            player.Heal(player.maxHealth);
             player.LFist = (float)(reward * CustomTools.init_LFist);
             player.HFist = (float)(reward * CustomTools.init_HFist);
             player.matchArmorWithUpgrades();

@@ -13,9 +13,7 @@ public class healthPoint : MonoBehaviour {
     {
         if (col.gameObject.CompareTag("Player") && playerScr.currentHealth != playerScr.maxHealth)
         {
-            if (playerScr.currentHealth + addingHealth < playerScr.maxHealth)
-                playerScr.currentHealth += addingHealth;
-            else playerScr.currentHealth = playerScr.maxHealth;
+            playerScr.Heal(addingHealth);
             gameObject.SetActive(false);
             playerScr.axeblood.SetActive(false);
             playerScr.swordblood.SetActive(false);

@@ -4,6 +4,7 @@ using UnityEngine.UI;
 using Assets.Scripts;
 using UnityStandardAssets.CrossPlatformInput;
 using System.Linq;
+using System;
 
 public class PlayerFightSystem : MonoBehaviour {
 	
@@ -15,10 +16,19 @@ public class PlayerFightSystem : MonoBehaviour {
     public Animator playerAnimator;
 	PlayerBehaviour playerScr;
     enemyCommonScript[] _EnemiesInTheScene;
-	public float maxHealth = 100f,stamina,maxStamina = 100f, currentHealth;
+
+    private float _currentHealth;
+    public float currentHealth { get { return _currentHealth; } }
+
+	public float maxHealth = 100f,stamina,maxStamina = 100f;
 	public float LFist = 1f, HFist = 2.5f, LAxe = 3f, HAxe = 5f,throwingAxeDamage = 7f, LSword = 7f, HSword = 9f,screenFadeRate = 5f,
 	stormDamage = 30f,bombDamage = 20f,lightningDamage = 40f,arrowDamage = 5f; // L<name> : Light Attack && H<name> : Heavy Attack
 	public bool hasAxe = true, dodge = false, AllowedToUseSword = false, mayPlayGetHitAnimation = true;
+    public bool isInvulnerable = false;
+    public float invulnerabilityDuration = 0.5f;
+    private bool isDead = false;
+
+    public event Action<float, float> OnHealthChanged;
 	public int arrowCount = 5;
 	public SpriteRenderer axeSpriteRndrr;
     public Image currHealthUI,weaponIcon,currStaminaUI;
@@ -38,7 +48,10 @@ public class PlayerFightSystem : MonoBehaviour {
 
 		GetPlayerPrefs();
 
-		currentHealth = maxHealth;
+		_currentHealth = maxHealth;
+        OnHealthChanged += UpdateHealthUI;
+        OnHealthChanged?.Invoke(_currentHealth, maxHealth);
+
 		arrowCountText.text = arrowCount.ToString() + " X";
 		playerStyle = Styles.idol;
         weaponIcon.sprite = fistIcon;
@@ -49,8 +62,6 @@ public class PlayerFightSystem : MonoBehaviour {
 	}
 
     void FixedUpdate () {
-        if (currentHealth <= 0)
-			StartCoroutine(death());
 		if (stamina >= maxStamina)
 		{
 			stamina = maxStamina;
@@ -59,7 +70,6 @@ public class PlayerFightSystem : MonoBehaviour {
 		}
 		playerAnimator.SetBool("heavy",false);
 		playerAnimator.SetBool("light",false);
-        theBarRectTransform.sizeDelta = new Vector2((currentHealth/maxHealth) * healthBarInitialWidth, theBarRectTransform.sizeDelta.y);
 		staminaRectTransform.sizeDelta = new Vector2 ((stamina/maxStamina) * staminaBarInitialWidth, staminaRectTransform.sizeDelta.y);
 		
 		if(CrossPlatformInputManager.GetButtonDown("Roll") && playerScr.allowToMove)
@@ -90,8 +100,58 @@ public class PlayerFightSystem : MonoBehaviour {
 		yield return new WaitForSeconds(wait);
 		playerScr.allowToMove = true;
 	}
+
+    public void TakeDamage(float amount)
+    {
+        if (isDead || isInvulnerable) return;
+
+        _currentHealth -= amount;
+        if (_currentHealth < 0) _currentHealth = 0;
+
+        OnHealthChanged?.Invoke(_currentHealth, maxHealth);
+
+        if (_currentHealth <= 0)
+        {
+            StartCoroutine(death());
+        }
+        else
+        {
+            if (mayPlayGetHitAnimation)
+                playerAnimator.Play("getHit");
+            StartCoroutine(InvulnerabilityCoroutine());
+        }
+    }
+
+    public void Heal(float amount)
+    {
+        if (isDead) return;
+
+        _currentHealth += amount;
+        if (_currentHealth > maxHealth) _currentHealth = maxHealth;
+
+        OnHealthChanged?.Invoke(_currentHealth, maxHealth);
+    }
+
+    private IEnumerator InvulnerabilityCoroutine()
+    {
+        isInvulnerable = true;
+        yield return new WaitForSeconds(invulnerabilityDuration);
+        isInvulnerable = false;
+    }
+
+    private void UpdateHealthUI(float current, float max)
+    {
+        if (theBarRectTransform != null)
+        {
+            theBarRectTransform.sizeDelta = new Vector2((current / max) * healthBarInitialWidth, theBarRectTransform.sizeDelta.y);
+        }
+    }
+
     IEnumerator death()
     {
+        if (isDead) yield break;
+        isDead = true;
+
         playerScr.allowToMove = false;
         playerScr.playerAnimator.Play("Die");
 		GetComponent<Rigidbody2D>().velocity = Vector2.zero;

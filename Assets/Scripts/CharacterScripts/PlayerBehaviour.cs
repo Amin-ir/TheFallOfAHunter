@@ -42,6 +42,9 @@ public class PlayerBehaviour : MonoBehaviour {
             xp = PlayerPrefs.GetInt("xp");
         _PlayerRigidBody = GetComponent<Rigidbody2D>();
         xpUI.text = xp + " X ";
+
+        playerScr.OnHealthChanged += (current, max) => MatchHealthWithAppearance();
+        MatchHealthWithAppearance();
     }
     public void Update() {
         xpUI.text = xp + " X ";
@@ -69,7 +72,6 @@ public class PlayerBehaviour : MonoBehaviour {
             else
                 idol = false;
         }
-        MatchHealthWithAppearance();
     }
     void OnCollisionEnter2D(Collision2D col)
     {

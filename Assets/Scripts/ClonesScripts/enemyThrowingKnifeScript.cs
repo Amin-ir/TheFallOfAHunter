@@ -60,6 +60,6 @@ public class enemyThrowingKnifeScript : MonoBehaviour {
 				player.axeLogo.SetActive(true);
 			}
 			else
-				player.currentHealth -= damage;
+				player.TakeDamage(damage);
 	}
 }

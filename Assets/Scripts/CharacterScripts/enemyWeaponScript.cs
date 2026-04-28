@@ -21,9 +21,7 @@ public class enemyWeaponScript : MonoBehaviour
     {
         if (col.gameObject.CompareTag("Player"))
         {
-            player.currentHealth -= damageGiven;
-            if (player.mayPlayGetHitAnimation)
-                playerBehave.playerAnimator.Play("getHit");
+            player.TakeDamage(damageGiven);
         }
     }
 }

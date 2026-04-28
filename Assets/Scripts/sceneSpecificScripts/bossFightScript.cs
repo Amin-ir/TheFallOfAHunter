@@ -248,9 +248,7 @@ public class bossFightScript : MonoBehaviour {
     public void decreaseHealth()
     {
         angerLevel++;
-        _player.currentHealth += _player.maxHealth / 2;
-        if(_player.currentHealth > _player.maxHealth)
-            _player.currentHealth = _player.maxHealth;
+        _player.Heal(_player.maxHealth / 2);
         if(angerLevel == 2)
         {
             platformFor3rdAngerObstacles.SetActive(true);
